@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon %}
+{% block title %}Login{% endblock %}
+{% block auth %}
+<div class="auth-card split">
+  <div class="auth-side">
+    <span class="logo">{{ icon('home', 26) }}</span>
+    <h1>HostelCare</h1>
+    <p>Hostel Maintenance &amp; Room Issue Tracker. Report problems, track repairs, keep your hostel running smoothly.</p>
+    <div class="feat"><span class="ic">{{ icon('camera', 18) }}</span> Raise complaints with photos in seconds</div>
+    <div class="feat"><span class="ic">{{ icon('activity', 18) }}</span> Live status timeline for every ticket</div>
+    <div class="feat"><span class="ic">{{ icon('clock', 18) }}</span> Priority-based response time alerts</div>
+    <div class="feat"><span class="ic">{{ icon('shield', 18) }}</span> Secure role-based access</div>
+  </div>
+  <div class="auth-form">
+    <h2>Welcome back 👋</h2>
+    <p class="muted">Sign in to your account</p>
+    <form method="post">
+      <label>Email <input type="email" name="email" required autofocus placeholder="you@college.edu"></label>
+      <label>Password <input type="password" name="password" required placeholder="••••••••"></label>
+      <button class="btn btn-primary btn-block">Sign in</button>
+    </form>
+    <p class="muted center">New student? <a href="{{ url_for('register') }}">Create an account</a></p>
+    <details class="demo">
+      <summary>Demo logins</summary>
+      <table>
+        <tr><td>Warden</td><td>warden@hostel.com</td><td>admin123</td></tr>
+        <tr><td>Staff</td><td>electrician@hostel.com</td><td>staff123</td></tr>
+        <tr><td>Student</td><td>student@hostel.com</td><td>student123</td></tr>
+      </table>
+    </details>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Rooms{% endblock %}
+{% block content %}
+<h2>Room Management</h2>
+<div class="grid2">
+  <div class="card">
+    <h3>Add room</h3>
+    <form method="post" class="grid2">
+      <label>Room no <input name="room_no" required placeholder="A105"></label>
+      <label>Block <input name="block" required placeholder="Block A"></label>
+      <label>Floor <input type="number" name="floor" min="0" value="1" required></label>
+      <label>Capacity <input type="number" name="capacity" min="1" max="6" value="2" required></label>
+      <label>Type <select name="room_type"><option>Non-AC</option><option>AC</option></select></label>
+      <label>&nbsp;<button class="btn btn-primary">Add room</button></label>
+    </form>
+  </div>
+  <div class="card">
+    <h3>Students without a room ({{ unallotted|length }})</h3>
+    {% for s in unallotted %}<span class="chip">{{ s.name }} · {{ s.reg_no or '' }}</span>
+    {% else %}<p class="muted">All students are allotted.</p>{% endfor %}
+    <p class="muted small">Open a room to allot a student to it.</p>
+  </div>
+</div>
+
+<div class="room-grid">
+  {% for r in rooms %}
+  <a class="room {{ 'full' if r.occupants >= r.capacity }} {{ 'maint' if r.status=='Under Maintenance' }}"
+     href="{{ url_for('room_detail', rid=r.id) }}">
+    <div class="room-no">{{ r.room_no }}</div>
+    <div class="small">{{ r.block }} · F{{ r.floor }} · {{ r.room_type }}</div>
+    <div class="occ">👤 {{ r.occupants }}/{{ r.capacity }}</div>
+    {% if r.open_issues %}<span class="badge pr-high">{{ r.open_issues }} open issue{{ 's' if r.open_issues > 1 }}</span>{% endif %}
+    {% if r.status == 'Under Maintenance' %}<span class="badge st-in-progress">Maintenance</span>{% endif %}
+  </a>
+  {% endfor %}
+</div>
+<p class="muted small">Legend: green = vacancy · grey = full · orange border = under maintenance</p>
+{% endblock %}

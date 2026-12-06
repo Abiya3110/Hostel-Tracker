@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import complaint_table %}
+{% block title %}All Complaints{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h2>All Complaints</h2>
+  <a class="btn" href="{{ url_for('export_complaints', **request.args) }}">⬇ Export filtered CSV</a>
+</div>
+<form class="filters card" method="get">
+  <input name="q" value="{{ request.args.q or '' }}" placeholder="Search ticket, title, student, room">
+  <select name="status"><option value="">All status</option>
+    {% for s in STATUSES %}<option {{ 'selected' if request.args.status==s }}>{{ s }}</option>{% endfor %}</select>
+  <select name="category"><option value="">All categories</option>
+    {% for s in CATEGORIES %}<option {{ 'selected' if request.args.category==s }}>{{ s }}</option>{% endfor %}</select>
+  <select name="priority"><option value="">All priority</option>
+    {% for s in PRIORITIES %}<option {{ 'selected' if request.args.priority==s }}>{{ s }}</option>{% endfor %}</select>
+  <select name="block"><option value="">All blocks</option>
+    {% for b in blocks %}<option {{ 'selected' if request.args.block==b }}>{{ b }}</option>{% endfor %}</select>
+  <label class="inline"><input type="checkbox" name="overdue" value="1" {{ 'checked' if request.args.overdue }}> Overdue only</label>
+  <button class="btn btn-primary">Filter</button>
+  <a class="btn btn-outline" href="{{ url_for('admin_complaints') }}">Reset</a>
+</form>
+<div class="card">
+  <p class="muted">{{ complaints|length }} result(s)</p>
+  {{ complaint_table(complaints) }}
+</div>
+{% endblock %}

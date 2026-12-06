@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}Notices{% endblock %}
+{% block content %}
+<h2>Notice Board</h2>
+{% if g.user.role == 'admin' %}
+<div class="card">
+  <h3>Publish notice</h3>
+  <form method="post">
+    <label>Title <input name="title" required></label>
+    <label>Message <textarea name="body" rows="3" required></textarea></label>
+    <button class="btn btn-primary">Publish</button>
+  </form>
+</div>
+{% endif %}
+{% for n in notices %}
+<div class="card notice">
+  <div class="page-head">
+    <h3>📢 {{ n.title }}</h3>
+    {% if g.user.role == 'admin' %}
+    <form method="post" action="{{ url_for('delete_notice', nid=n.id) }}" onsubmit="return confirm('Delete notice?')">
+      <button class="btn btn-sm btn-outline">Delete</button></form>
+    {% endif %}
+  </div>
+  <p class="pre">{{ n.body }}</p>
+  <small class="muted">{{ n.name or 'Warden' }} · {{ n.created_at[:16] }}</small>
+</div>
+{% else %}<p class="muted">No notices yet.</p>{% endfor %}
+{% endblock %}

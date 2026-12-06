@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import complaint_table, stat %}
+{% block title %}My Tasks{% endblock %}
+{% block content %}
+<div class="hero">
+  <div>
+    <h2>My Tasks</h2>
+    <p>{{ g.user.specialization }} · {{ counts.Assigned + counts['In Progress'] }} active task{{ 's' if (counts.Assigned + counts['In Progress']) != 1 }}</p>
+  </div>
+</div>
+<div class="stats">
+  {{ stat('New (Assigned)', counts.Assigned, 'warn', 'inbox') }}
+  {{ stat('In Progress', counts['In Progress'], 'info', 'tool') }}
+  {{ stat('Resolved', counts.Resolved + counts.Closed, 'ok', 'check') }}
+</div>
+<div class="mb">
+  <div class="tabs">
+    <a href="?show=active" class="{{ 'active' if show=='active' }}">Active</a>
+    <a href="?show=all" class="{{ 'active' if show=='all' }}">All</a>
+  </div>
+</div>
+<div class="card">
+  {{ complaint_table(tasks, show_staff=false, empty='No tasks assigned. 🎉') }}
+</div>
+<p class="muted small">Tasks are sorted by priority. Rows marked in red are past their response-time target.</p>
+{% endblock %}

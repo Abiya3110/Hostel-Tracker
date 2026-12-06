@@ -1,0 +1,48 @@
+{% macro icon(name, size=18) -%}
+<svg class="ic-svg" width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{{ ICONS[name]|safe }}</svg>
+{%- endmacro %}
+
+{% macro status_badge(s) -%}
+  <span class="badge st-{{ s|lower|replace(' ', '-') }}">{{ s }}</span>
+{%- endmacro %}
+
+{% macro priority_badge(p) -%}
+  <span class="badge pr-{{ p|lower }}">{{ p }}</span>
+{%- endmacro %}
+
+{% macro complaint_table(rows, show_student=true, show_staff=true, empty='No complaints found.') -%}
+<div class="table-wrap">
+<table class="table">
+  <thead><tr>
+    <th>Ticket</th><th>Issue</th><th>Category</th><th>Priority</th><th>Status</th>
+    {% if show_student %}<th>Student / Room</th>{% endif %}
+    {% if show_staff %}<th>Assigned to</th>{% endif %}
+    <th>Raised</th>
+  </tr></thead>
+  <tbody>
+  {% for c in rows %}
+    <tr class="{{ 'overdue' if is_overdue(c) }}" onclick="location.href='{{ url_for('complaint_detail', cid=c.id) }}'">
+      <td><a href="{{ url_for('complaint_detail', cid=c.id) }}">{{ c.ticket_no }}</a>
+          {% if is_overdue(c) %}<span class="badge overdue-tag" title="Past SLA time">Overdue</span>{% endif %}</td>
+      <td><strong>{{ c.title }}</strong></td>
+      <td>{{ c.category }}</td>
+      <td>{{ priority_badge(c.priority) }}</td>
+      <td>{{ status_badge(c.status) }}</td>
+      {% if show_student %}<td>{{ c.student_name }}<br><small class="muted">{{ c.room_no or 'Common area' }}</small></td>{% endif %}
+      {% if show_staff %}<td>{{ c.staff_name or '—' }}</td>{% endif %}
+      <td><small class="muted">{{ c.created_at[:16] }}</small></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="8" class="center muted" style="padding:28px">{{ empty }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{%- endmacro %}
+
+{% macro stat(label, value, cls='', ic='layers') -%}
+<div class="stat {{ cls }}">
+  <div><div class="num">{{ value }}</div><div class="lbl">{{ label }}</div></div>
+  <div class="ic">{{ icon(ic, 22) }}</div>
+</div>
+{%- endmacro %}

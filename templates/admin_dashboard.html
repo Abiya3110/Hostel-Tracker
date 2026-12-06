@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import complaint_table, stat, icon %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="hero">
+  <div>
+    <h2>Warden Dashboard</h2>
+    <p>{{ counts.Open }} unassigned · {{ overdue|length }} overdue · {{ counts.Total }} total complaints</p>
+  </div>
+  <a class="btn btn-light" href="{{ url_for('export_complaints') }}">{{ icon('download') }} Export CSV</a>
+</div>
+
+<div class="stats">
+  {{ stat('Total complaints', counts.Total, '', 'layers') }}
+  {{ stat('Open (unassigned)', counts.Open, 'danger', 'inbox') }}
+  {{ stat('In work', counts.Assigned + counts['In Progress'], 'warn', 'tool') }}
+  {{ stat('Resolved / Closed', counts.Resolved + counts.Closed, 'ok', 'check') }}
+  {{ stat('Overdue', overdue|length, 'danger', 'alert') }}
+  {{ stat('Avg. resolution', (avg_res ~ ' h') if avg_res else '—', 'info', 'clock') }}
+  {{ stat('Avg. rating', (avg_rating ~ ' ★') if avg_rating else '—', 'warn', 'star') }}
+  {{ stat('Beds occupied', occupied ~ '/' ~ (rooms.beds or 0), '', 'bed') }}
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <h3>Complaints by category</h3>
+    {% for r in by_category %}
+      <div class="bar-row"><span>{{ r.category }}</span>
+        <div class="bar"><div style="width: {{ (r.n / max_cat * 100)|round }}%"></div></div><b>{{ r.n }}</b></div>
+    {% else %}<p class="muted">No data.</p>{% endfor %}
+  </div>
+  <div class="card">
+    <h3>Staff workload</h3>
+    <div class="table-wrap">
+    <table class="table compact">
+      <thead><tr><th>Staff</th><th>Trade</th><th>Active</th><th>Done</th><th>Rating</th></tr></thead>
+      <tbody>
+      {% for s in staff_load %}
+        <tr style="cursor:default"><td><strong>{{ s.name }}</strong></td><td>{{ s.specialization }}</td><td>{{ s.active or 0 }}</td>
+            <td>{{ s.done or 0 }}</td><td>{{ s.avg_rating or '—' }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    <h3 style="margin-top:18px">By block</h3>
+    {% for b in by_block %}<span class="chip">{{ b.block }}: {{ b.n }}</span>{% endfor %}
+  </div>
+</div>
+
+{% if overdue %}
+<div class="card border-danger">
+  <h3>⚠ Overdue complaints (past SLA)</h3>
+  {{ complaint_table(overdue) }}
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="page-head"><h3>Recent complaints</h3><a href="{{ url_for('admin_complaints') }}">View all →</a></div>
+  {{ complaint_table(recent) }}
+</div>
+{% endblock %}

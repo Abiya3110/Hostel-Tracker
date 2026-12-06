@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import complaint_table, stat, icon %}
+{% block title %}My Complaints{% endblock %}
+{% block content %}
+<div class="hero">
+  <div>
+    <h2>Hello, {{ g.user.name.split()[0] }} 👋</h2>
+    <p>{% if counts.Pending %}You have {{ counts.Pending }} pending complaint{{ 's' if counts.Pending > 1 }}.{% else %}All good — no pending complaints.{% endif %}</p>
+  </div>
+  <a class="btn btn-light" href="{{ url_for('new_complaint') }}">{{ icon('plus') }} Raise Complaint</a>
+</div>
+
+<div class="stats">
+  {{ stat('Total', counts.Total, '', 'layers') }}
+  {{ stat('Pending', counts.Pending, 'warn', 'clock') }}
+  {{ stat('Resolved', counts.Resolved, 'info', 'tool') }}
+  {{ stat('Closed', counts.Closed, 'ok', 'check') }}
+</div>
+
+<div class="grid-main">
+  <div class="card">
+    <h3>My complaints</h3>
+    {{ complaint_table(complaints, show_student=false, empty='You have not raised any complaints yet.') }}
+  </div>
+  <div>
+    <div class="card">
+      <h3>My room</h3>
+      {% if room %}
+        <p class="big">{{ room.room_no }}</p>
+        <p class="muted">{{ room.block }} · Floor {{ room.floor }} · {{ room.room_type }}</p>
+        <p><strong>Roommates:</strong>
+          {% for r in roommates %}{{ r.name }}{{ ', ' if not loop.last }}{% else %}None{% endfor %}</p>
+      {% else %}
+        <p class="muted">No room allotted yet. Contact the warden.</p>
+      {% endif %}
+    </div>
+    <div class="card">
+      <h3>Latest notices</h3>
+      {% for n in notices %}
+        <div class="notice-mini"><strong>{{ n.title }}</strong><br><small class="muted">{{ n.created_at[:10] }}</small></div>
+      {% else %}<p class="muted">No notices.</p>{% endfor %}
+      <p style="margin:12px 0 0"><a href="{{ url_for('notices') }}">View all →</a></p>
+    </div>
+  </div>
+</div>
+{% endblock %}

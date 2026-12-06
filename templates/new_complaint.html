@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}Raise Complaint{% endblock %}
+{% block content %}
+<h2>Raise a Complaint</h2>
+<div class="card narrow">
+  <form method="post" enctype="multipart/form-data">
+    <label>Location
+      <select name="location" id="location">
+        <option value="room" {{ 'disabled' if not g.user.room_id }}>My room {{ '(not allotted)' if not g.user.room_id }}</option>
+        <option value="common" {{ 'selected' if not g.user.room_id }}>Common area (washroom, corridor, mess…)</option>
+      </select>
+    </label>
+    <label id="common-area" class="hidden">Which common area?
+      <input name="common_area" placeholder="e.g. Block A 2nd floor washroom">
+    </label>
+    <div class="grid2">
+      <label>Category
+        <select name="category" required>
+          {% for c in CATEGORIES %}<option>{{ c }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Priority
+        <select name="priority">
+          {% for p in PRIORITIES %}<option {{ 'selected' if p=='Medium' }}>{{ p }}</option>{% endfor %}
+        </select>
+      </label>
+    </div>
+    <label>Title <input name="title" maxlength="100" required placeholder="Short summary, e.g. Fan not working"></label>
+    <label>Description <textarea name="description" rows="5" required placeholder="Describe the problem, since when, etc."></textarea></label>
+    <label>Photo (optional, max 4 MB) <input type="file" name="image" accept="image/*" id="imgInput"></label>
+    <img id="preview" class="preview hidden" alt="preview">
+    <p class="muted small">Response time target — Urgent: 6 h · High: 24 h · Medium: 48 h · Low: 72 h</p>
+    <button class="btn btn-primary">Submit Complaint</button>
+  </form>
+</div>
+{% endblock %}

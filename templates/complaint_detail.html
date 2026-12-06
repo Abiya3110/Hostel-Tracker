@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import status_badge, priority_badge %}
+{% block title %}{{ c.ticket_no }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h2>{{ c.title }}</h2>
+  <div>{{ status_badge(c.status) }} {{ priority_badge(c.priority) }}
+    {% if is_overdue(c) %}<span class="badge overdue-tag">Overdue</span>{% endif %}</div>
+</div>
+
+<div class="grid-main">
+  <div>
+    <div class="card">
+      <table class="kv">
+        <tr><th>Ticket No</th><td><strong>{{ c.ticket_no }}</strong></td></tr>
+        <tr><th>Category</th><td>{{ c.category }}</td></tr>
+        <tr><th>Location</th><td>{{ (c.room_no ~ ' · ' ~ c.block) if c.room_no else 'Common area' }}</td></tr>
+        <tr><th>Raised by</th><td>{{ c.student_name }} {% if c.reg_no %}({{ c.reg_no }}){% endif %}</td></tr>
+        <tr><th>Assigned to</th><td>{{ c.staff_name or 'Not assigned' }}</td></tr>
+        <tr><th>Raised on</th><td>{{ c.created_at }}</td></tr>
+        <tr><th>Last updated</th><td>{{ c.updated_at }}</td></tr>
+        {% if c.resolved_at %}<tr><th>Resolved on</th><td>{{ c.resolved_at }}</td></tr>{% endif %}
+        {% if c.rating %}<tr><th>Rating</th><td>{{ '★' * c.rating }}{{ '☆' * (5 - c.rating) }} {{ c.feedback or '' }}</td></tr>{% endif %}
+      </table>
+      <h4>Description</h4>
+      <p class="pre">{{ c.description }}</p>
+      {% if c.image %}
+        <h4>Photo</h4>
+        <a href="{{ url_for('static', filename='uploads/' ~ c.image) }}" target="_blank">
+          <img class="photo" src="{{ url_for('static', filename='uploads/' ~ c.image) }}" alt="complaint photo"></a>
+      {% endif %}
+    </div>
+
+    {# ---------- Role-specific actions ---------- #}
+    {% if g.user.role == 'student' %}
+      {% if c.status == 'Resolved' %}
+      <div class="card highlight">
+        <h3>Is the issue fixed?</h3>
+        <form method="post" action="{{ url_for('complaint_feedback', cid=c.id) }}">
+          <label>Rating
+            <div class="stars">
+              {% for i in range(5, 0, -1) %}
+                <input type="radio" id="r{{ i }}" name="rating" value="{{ i }}" {{ 'checked' if i==5 }}><label for="r{{ i }}">★</label>
+              {% endfor %}
+            </div>
+          </label>
+          <label>Feedback / reason <textarea name="feedback" rows="2"></textarea></label>
+          <button class="btn btn-success" name="action" value="close">✔ Yes, close ticket</button>
+          <button class="btn btn-danger" name="action" value="reopen">↺ No, reopen</button>
+        </form>
+      </div>
+      {% elif c.status == 'Open' %}
+      <form method="post" action="{{ url_for('withdraw_complaint', cid=c.id) }}" onsubmit="return confirm('Withdraw this complaint?')">
+        <button class="btn btn-outline">Withdraw complaint</button>
+      </form>
+      {% endif %}
+
+    {% elif g.user.role == 'staff' and c.status in ('Assigned', 'In Progress') %}
+      <div class="card highlight">
+        <h3>Update work progress</h3>
+        <form method="post" action="{{ url_for('staff_update', cid=c.id) }}">
+          <label>Status
+            <select name="status">
+              <option {{ 'selected' if c.status=='Assigned' }}>In Progress</option>
+              <option {{ 'selected' if c.status=='In Progress' }}>Resolved</option>
+            </select>
+          </label>
+          <label>Remark <textarea name="remark" rows="2" placeholder="Work done, parts replaced, etc."></textarea></label>
+          <button class="btn btn-primary">Update</button>
+        </form>
+      </div>
+
+    {% elif g.user.role == 'admin' %}
+      <div class="grid2">
+        <div class="card">
+          <h3>Assign staff</h3>
+          <form method="post" action="{{ url_for('admin_manage', cid=c.id) }}">
+            <input type="hidden" name="action" value="assign">
+            <label>Staff
+              <select name="staff_id" required>
+                <option value="">— select —</option>
+                {% for s in staff %}
+                  <option value="{{ s.id }}" {{ 'selected' if s.id == c.assigned_to }}>
+                    {{ s.name }} ({{ s.specialization }}){{ ' ✓ match' if s.specialization == c.category }}</option>
+                {% endfor %}
+              </select>
+            </label>
+            <label>Priority
+              <select name="priority">{% for p in PRIORITIES %}<option {{ 'selected' if p==c.priority }}>{{ p }}</option>{% endfor %}</select>
+            </label>
+            <label>Remark <input name="remark"></label>
+            <button class="btn btn-primary">Assign</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Change status / remark</h3>
+          <form method="post" action="{{ url_for('admin_manage', cid=c.id) }}">
+            <label>Status
+              <select name="status">{% for s in STATUSES %}<option {{ 'selected' if s==c.status }}>{{ s }}</option>{% endfor %}</select>
+            </label>
+            <label>Remark <input name="remark" placeholder="Reason / note"></label>
+            <button class="btn" name="action" value="status">Update status</button>
+            <button class="btn btn-outline" name="action" value="remark">Add remark only</button>
+          </form>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h3>Timeline</h3>
+    <ul class="timeline">
+      {% for u in updates %}
+        <li>
+          <span class="dot st-{{ u.status|lower|replace(' ','-') }}"></span>
+          <div><strong>{{ u.status }}</strong> <small class="muted">· {{ u.created_at[:16] }}</small><br>
+            {{ u.remark or '' }}<br>
+            <small class="muted">by {{ u.name or 'system' }}{% if u.role %} ({{ u.role }}){% endif %}</small></div>
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+<p><a href="{{ request.referrer or url_for('index') }}">← Back</a></p>
+{% endblock %}

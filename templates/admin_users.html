@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Users{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h2>Users</h2>
+  <div class="tabs">
+    <a href="?" class="{{ 'active' if not role }}">All</a>
+    <a href="?role=student" class="{{ 'active' if role=='student' }}">Students</a>
+    <a href="?role=staff" class="{{ 'active' if role=='staff' }}">Staff</a>
+    <a href="?role=admin" class="{{ 'active' if role=='admin' }}">Wardens</a>
+  </div>
+</div>
+
+<details class="card" {{ 'open' if role=='staff' }}>
+  <summary><strong>➕ Add user (staff / warden / student)</strong></summary>
+  <form method="post" class="grid3">
+    <label>Name <input name="name" required></label>
+    <label>Email <input type="email" name="email" required></label>
+    <label>Password <input name="password" minlength="6" required></label>
+    <label>Phone <input name="phone"></label>
+    <label>Role <select name="role" id="roleSel">
+      <option value="staff">Staff</option><option value="admin">Warden</option><option value="student">Student</option></select></label>
+    <label>Specialization (staff) <select name="specialization">{% for c in CATEGORIES %}<option>{{ c }}</option>{% endfor %}</select></label>
+    <label>Reg. no (student) <input name="reg_no"></label>
+    <label>&nbsp;<button class="btn btn-primary">Create</button></label>
+  </form>
+</details>
+
+<div class="card table-wrap">
+  <table class="table">
+    <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Details</th><th>Phone</th><th>Status</th><th></th></tr></thead>
+    {% for u in users %}
+    <tr class="{{ 'muted' if not u.is_active }}">
+      <td>{{ u.name }}</td><td>{{ u.email }}</td><td>{{ u.role|title }}</td>
+      <td>{% if u.role=='student' %}{{ u.reg_no or '' }} · Room {{ u.room_no or '—' }}
+          {% elif u.role=='staff' %}{{ u.specialization }}{% endif %}</td>
+      <td>{{ u.phone or '' }}</td>
+      <td>{{ 'Active' if u.is_active else 'Inactive' }}</td>
+      <td>{% if u.id != g.user.id %}
+        <form method="post" action="{{ url_for('toggle_user', uid=u.id) }}">
+          <button class="btn btn-sm btn-outline">{{ 'Deactivate' if u.is_active else 'Activate' }}</button></form>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

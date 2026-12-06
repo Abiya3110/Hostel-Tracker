@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import complaint_table %}
+{% block title %}Room {{ room.room_no }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h2>Room {{ room.room_no }} <small class="muted">{{ room.block }} · Floor {{ room.floor }} · {{ room.room_type }}</small></h2>
+  <form method="post" action="{{ url_for('room_status', rid=room.id) }}" class="inline">
+    <select name="status" onchange="this.form.submit()">
+      {% for s in ['Available', 'Under Maintenance'] %}<option {{ 'selected' if s==room.status }}>{{ s }}</option>{% endfor %}
+    </select>
+  </form>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <h3>Occupants ({{ occupants|length }}/{{ room.capacity }})</h3>
+    <table class="table compact">
+      {% for o in occupants %}
+      <tr><td>{{ o.name }}</td><td>{{ o.reg_no or '' }}</td><td>{{ o.phone or '' }}</td>
+        <td><form method="post" action="{{ url_for('vacate_room', uid=o.id) }}" onsubmit="return confirm('Vacate {{ o.name }}?')">
+          <button class="btn btn-sm btn-outline">Vacate</button></form></td></tr>
+      {% else %}<tr><td class="muted">Empty room</td></tr>{% endfor %}
+    </table>
+    {% if occupants|length < room.capacity and unallotted %}
+    <form method="post" action="{{ url_for('allot_room', rid=room.id) }}" class="row">
+      <select name="student_id" required>
+        {% for s in unallotted %}<option value="{{ s.id }}">{{ s.name }} ({{ s.reg_no or '-' }})</option>{% endfor %}
+      </select>
+      <button class="btn btn-primary">Allot</button>
+    </form>
+    {% endif %}
+  </div>
+  <div class="card">
+    <h3>Danger zone</h3>
+    <form method="post" action="{{ url_for('delete_room', rid=room.id) }}" onsubmit="return confirm('Delete room?')">
+      <button class="btn btn-danger" {{ 'disabled' if occupants }}>Delete room</button>
+    </form>
+    <p class="muted small">A room can be deleted only when it is empty.</p>
+  </div>
+</div>
+<div class="card">
+  <h3>Complaint history for this room</h3>
+  {{ complaint_table(history) }}
+</div>
+<p><a href="{{ url_for('admin_rooms') }}">← All rooms</a></p>
+{% endblock %}
